@@ -9,9 +9,9 @@
     <AssemblyName>PZModManager</AssemblyName>
     <RootNamespace>PZModManager</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>1.2.3</Version>
+    <Version>1.2.4</Version>
     <Product>PZ Mod Manager</Product>
-    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <SatelliteResourceLanguages>pt-BR;ru</SatelliteResourceLanguages>
     <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
   </PropertyGroup>
 

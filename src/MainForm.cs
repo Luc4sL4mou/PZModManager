@@ -59,7 +59,9 @@ public sealed class MainForm : Form
                     Lang.T("Não foi possível iniciar a interface.\n\nO app precisa do Microsoft Edge WebView2 Runtime, que já vem no Windows 11 e junto com o Microsoft Edge. " +
                            "Instale a versão \"Evergreen Bootstrapper\" na página oficial da Microsoft e abra o app de novo.\n\nAbrir a página de download agora?",
                            "Couldn't start the interface.\n\nThe app needs the Microsoft Edge WebView2 Runtime, which comes with Windows 11 and with Microsoft Edge. " +
-                           "Install the \"Evergreen Bootstrapper\" from Microsoft's official page and open the app again.\n\nOpen the download page now?") +
+                           "Install the \"Evergreen Bootstrapper\" from Microsoft's official page and open the app again.\n\nOpen the download page now?",
+                           "Не удалось запустить интерфейс.\n\nДля приложения необходим Microsoft Edge WebView2 Runtime, который входит в Windows 11 и Microsoft Edge. " +
+                           "Установите Evergreen Bootstrapper с официальной страницы Microsoft и запустите приложение снова.\n\nОткрыть страницу загрузки?") +
                     "\n\n(" + ex.Message + ")",
                     "PZ Mod Manager", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
                 if (open == DialogResult.Yes) OpenExternal("https://developer.microsoft.com/microsoft-edge/webview2/");

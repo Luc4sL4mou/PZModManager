@@ -325,7 +325,7 @@ input[type=range].mem:disabled{opacity:.5;cursor:not-allowed}
       <h1 id="title">Painel</h1>
       <div class="sp"></div>
       <span class="savechip" id="savechip"></span>
-      <div class="langsw" role="group" aria-label="Language / Idioma"><button data-a="lang" data-v="en" title="English">EN</button><button data-a="lang" data-v="pt" title="Português">PT</button></div>
+      <div class="langsw" role="group" aria-label="Language / Idioma"><button data-a="lang" data-v="en" title="English">EN</button><button data-a="lang" data-v="pt" title="Português">PT</button><button data-a="lang" data-v="ru" title="Русский">RU</button></div>
       <div class="profile">Perfil de mods <select id="profileSel" title="Onde os mods serão ativados"></select></div>
       <button class="btn ghost sm" id="refreshBtn" title="Recarregar e buscar atualizações no Workshop">⟳</button>
     </header>
@@ -343,9 +343,9 @@ input[type=range].mem:disabled{opacity:.5;cursor:not-allowed}
  * toasts, pop-ups, re-renderizações) usando o dicionário TR. Chaves com {} são padrões; {0},{1}… no valor.
  * Valores capturados que também são chaves exatas (ex.: "Esperado") são traduzidos junto. */
 const LANG = (() => { try { return JSON.parse(localStorage.getItem("pzmm.lang")) || "en"; } catch { return "en"; } })();
-const EN_ON = LANG === "en", LOC = EN_ON ? "en-US" : "pt-BR";
-const L = (pt, en) => EN_ON ? en : pt;
-document.documentElement.lang = EN_ON ? "en" : "pt-BR";
+const EN_ON = LANG === "en", RU_ON = LANG === "ru", LOC = RU_ON ? "ru-RU" : EN_ON ? "en-US" : "pt-BR";
+const L = (pt, en, ru) => RU_ON ? (ru ?? trText(pt)) : EN_ON ? en : pt;
+document.documentElement.lang = LOC;
 const TR = {
   // navegação e topo
   "Painel": "Dashboard", "Mods": "Mods", "Conflitos": "Conflicts", "Recomendados": "Recommended", "Servidores": "Servers",
@@ -570,8 +570,428 @@ const TR = {
   "Nenhum servidor ainda": "No servers yet", "No jogo, vá em": "In the game, go to", "Hospedar → Gerenciar configurações": "Host → Manage settings",
   "e crie um. Ele aparece aqui na hora.": "and create one. It shows up here right away.",
 };
+// Russian UI dictionary; keys and placeholders match the upstream Portuguese dictionary.
+const TR_RU = {
+  "Painel": "Главная",
+  "Mods": "Моды",
+  "Conflitos": "Конфликты",
+  "Recomendados": "Рекомендации",
+  "Servidores": "Серверы",
+  "Perfil de mods": "Профиль модов",
+  "Onde os mods serão ativados": "Где будут активированы моды",
+  "Recarregar e buscar atualizações no Workshop": "Обновить данные и проверить Мастерскую Steam",
+  "Jogo": "Игра",
+  "aberta": "открыта",
+  "fechada": "закрыта",
+  "Mods ativos": "Активные моды",
+  "▶ Jogar": "▶ Играть",
+  "Jogo aberto": "Игра запущена",
+  "não encontrado": "не найдено",
+  "Salvando…": "Сохранение…",
+  "✓ Salvo": "✓ Сохранено",
+  "Carregando…": "Загрузка…",
+  "Erro ao iniciar": "Ошибка запуска",
+  "Padrão (novos jogos)": "По умолчанию (новые игры)",
+  "Servidores (hospedar)": "Серверы (хостинг)",
+  "Project Viewpoint pronto para jogar": "Project Viewpoint готов к игре",
+  "Configurar o Project Viewpoint": "Настроить Project Viewpoint",
+  "ZombieBuddy instalado e Viewpoint ativo. Veja os addons recomendados para completar a experiência.": "ZombieBuddy установлен, Viewpoint активирован. Посмотрите рекомендуемые дополнения.",
+  "Um clique faz tudo: abre a Steam para você se inscrever, instala o ZombieBuddy no jogo e ativa os mods no perfil escolhido.": "Один клик: откроет Steam для подписки, установит ZombieBuddy и активирует моды в выбранном профиле.",
+  "Inscrever no ZombieBuddy": "Подписаться на ZombieBuddy",
+  "Carregador Java exigido pelo Viewpoint": "Загрузчик Java, необходимый для Viewpoint",
+  "Instalar o ZombieBuddy no jogo": "Установить ZombieBuddy в игру",
+  "Reparar o ZombieBuddy no jogo": "Восстановить ZombieBuddy в игре",
+  "Atualizar o ZombieBuddy no jogo": "Обновить ZombieBuddy в игре",
+  "Copia 2 arquivos e configura o lançador": "Копирует 2 файла и настраивает запуск",
+  "Inscrever no Project Viewpoint": "Подписаться на Project Viewpoint",
+  "Primeira e terceira pessoa em 3D": "Вид от первого и третьего лица в 3D",
+  "Ativar no perfil atual": "Активировать в текущем профиле",
+  "Addons essenciais (opcional)": "Основные дополнения (необязательно)",
+  "{} de {} inscritos": "Подписки: {0} из {1}",
+  "Correções e modelos 3D recomendados": "Рекомендуемые исправления и 3D-модели",
+  "Ver": "Посмотреть",
+  "Inscrever": "Подписаться",
+  "Instalar": "Установить",
+  "Reparar": "Восстановить",
+  "Atualizar": "Обновить",
+  "Ativar": "Включить",
+  "Desativar": "Отключить",
+  "Configurar tudo": "Настроить всё",
+  "Configurando…": "Настройка…",
+  "Aguarde…": "Подождите…",
+  "Inscrito no Workshop": "Подписка в Мастерской оформлена",
+  "Inscrito no Workshop (v{})": "Подписка в Мастерской оформлена (v{0})",
+  "zbNative.dll e ZombieBuddy.jar na pasta do jogo": "zbNative.dll и ZombieBuddy.jar в папке игры",
+  "Lançador configurado (-agentlib:zbNative)": "Запуск настроен (-agentlib:zbNative)",
+  "Lançador configurado (-agentlib:zbNative) · também nas opções da Steam": "Запуск настроен (-agentlib:zbNative) · также в параметрах Steam",
+  "Atualização pendente: aplicada ao abrir o jogo": "Ожидает обновления при запуске игры",
+  "Versão do jogo igual à do Workshop": "Копия игры соответствует версии Мастерской",
+  "Inscrever no Workshop": "Подписаться в Мастерской",
+  "Remover": "Удалить",
+  "Página no Workshop": "Страница Мастерской",
+  "Mods Java têm acesso total ao PC. O ZombieBuddy pergunta antes de carregar cada um; o app mantém essa proteção ligada.": "Java-моды имеют полный доступ к ПК. ZombieBuddy запрашивает разрешение на каждый мод, приложение сохраняет эту защиту.",
+  "Ver aprovações salvas": "Просмотреть сохранённые разрешения",
+  "Project Zomboid não encontrado.": "Project Zomboid не найден.",
+  "Inscreva-se no ZombieBuddy no Workshop para começar.": "Подпишитесь на ZombieBuddy в Мастерской.",
+  "Baixado, mas ainda não instalado no jogo.": "Загружен, но ещё не установлен в игру.",
+  "Inscreva-se no ZombieBuddy no Workshop.": "Подпишитесь на ZombieBuddy в Мастерской.",
+  "A configuração do lançador sumiu (geralmente após uma atualização do jogo). Clique em Reparar.": "Настройка запуска отсутствует (обычно после обновления игры). Нажмите «Восстановить».",
+  "Arquivos do ZombieBuddy faltando na pasta do jogo. Clique em Reparar.": "Файлы ZombieBuddy отсутствуют в папке игры. Нажмите «Восстановить».",
+  "Há uma versão mais nova do ZombieBuddy baixada pelo Workshop.": "Мастерская загрузила новую версию ZombieBuddy.",
+  "ZombieBuddy instalado e ativo.": "ZombieBuddy установлен и активен.",
+  "Perfil: {}": "Профиль: {0}",
+  "Configuração de servidor (Hospedar)": "Конфигурация сервера (Хостинг)",
+  "Mods deste save": "Моды этого сохранения",
+  "Mods usados ao criar um jogo novo": "Моды для создания новой игры",
+  "ativos": "активировано",
+  "problemas": "проблемы",
+  "avisos": "предупреждения",
+  "com atualização": "с обновлениями",
+  "Gerenciar mods": "Управление модами",
+  "Corrigir automaticamente": "Исправить автоматически",
+  "Downloads da Steam": "Загрузки Steam",
+  "A Steam atualiza sozinha os mods inscritos (inclusive o ZombieBuddy). Este app vigia a pasta do Workshop, avisa quando algo muda e reaplica a configuração do ZombieBuddy se uma atualização do jogo a apagar.": "Steam обновляет подписанные моды самостоятельно (включая ZombieBuddy). Приложение отслеживает папку Мастерской, сообщает об изменениях и восстанавливает настройку ZombieBuddy после обновления игры.",
+  "Instalação": "Установка",
+  "Detectado automaticamente": "Обнаружено автоматически",
+  "Versão": "Версия",
+  "Dados": "Данные",
+  "Pasta do jogo": "Папка игры",
+  "Pasta do Workshop": "Папка Мастерской",
+  "Pasta Zomboid": "Папка Zomboid",
+  "Restaurar originais": "Восстановить оригиналы",
+  "Restaurar": "Восстановить",
+  "Cancelar": "Отмена",
+  "Fechar": "Закрыть",
+  "Sim": "Да",
+  "Isto volta ProjectZomboid64.json e ProjectZomboid64.bat (o lançador do jogo) para a cópia de antes da primeira alteração feita por este app.": "Восстанавливает ProjectZomboid64.json и ProjectZomboid64.bat (запуск игры) из копии до первого изменения приложением.",
+  "A configuração do ZombieBuddy (-agentlib:zbNative) e a memória do jogo (-Xmx) voltam ao padrão: mods Java como o Viewpoint deixam de carregar até você reinstalar o ZombieBuddy pelo app.": "Настройки ZombieBuddy (-agentlib:zbNative) и памяти игры (-Xmx) вернутся к исходным. Java-моды, например Viewpoint, не загрузятся до переустановки ZombieBuddy.",
+  "Se o jogo foi atualizado depois disso e não abrir, use \"Verificar integridade dos arquivos\" na Steam.": "Если после обновления игра не запускается, воспользуйтесь проверкой целостности файлов в Steam.",
+  "Lançador do jogo:": "Запуск игры:",
+  "{}: restaurado da cópia de {}": "{0}: восстановлено из копии {1}",
+  "{}: já era o original": "{0}: уже оригинал",
+  "Não há cópia dos arquivos originais do lançador (o app ainda não os alterou). Se precisar, use \"Verificar integridade dos arquivos\" do jogo na Steam.": "Копии исходных файлов запуска нет (приложение их ещё не меняло). При необходимости проверьте целостность файлов в Steam.",
+  "Feche o Project Zomboid antes de restaurar os arquivos originais.": "Закройте Project Zomboid перед восстановлением исходных файлов.",
+  "Memória do jogo": "Память игры",
+  "Memória do jogo:": "Память игры:",
+  "Memória (RAM) do jogo": "Память игры (ОЗУ)",
+  "Quanto da RAM ({}) o Project Zomboid pode usar. {}: pedem cerca de": "Сколько ОЗУ ({0}) может использовать Project Zomboid. {1}: требуется около",
+  "configurado hoje:": "текущее значение:",
+  "Insuficiente": "Недостаточно",
+  "Apertado": "На грани",
+  "Sobra pouca RAM": "Мало свободной ОЗУ",
+  "Além do necessário": "Больше необходимого",
+  "Bom": "Достаточно",
+  "Alto risco de o jogo fechar ou travar ao carregar o mundo (falta de memória).": "Высокий риск вылета или зависания при загрузке мира (нехватка памяти).",
+  "Deve abrir, mas pode engasgar e travar em áreas grandes ou depois de jogar por muito tempo.": "Игра должна запуститься, но возможны рывки и зависания на больших территориях или при длительной игре.",
+  "Ficam só {} para o Windows, a Steam, o navegador e a parte do jogo fora do Java: o PC pode ficar lento.": "Для Windows, Steam, браузера и части игры вне Java остаётся {0}: ПК может замедлиться.",
+  "Funciona, mas não deixa o jogo mais rápido: só tira memória do resto do PC.": "Работает, но не ускоряет игру: лишь отнимает память у остальных программ.",
+  "Suficiente para os mods ativos e ainda sobram {} para o resto do PC.": "Достаточно для активных модов, для остального ПК остаётся {0}.",
+  "recomendado": "рекомендуется",
+  "máx.": "макс.",
+  "Aplicar": "Применить",
+  "Aplicar {}": "Применить {0}",
+  "Usar recomendado ({})": "Использовать рекомендуемое ({0})",
+  "Usar {}": "Использовать {0}",
+  "Feche o jogo para aplicar": "Закройте игру для применения",
+  "Hoje está em {}, acima do limite seguro ({})": "Сейчас {0}, выше безопасного предела ({1})",
+  "O jogo ainda está no padrão de 3 GB": "Игра использует стандартные 3 ГБ",
+  "Vale na próxima vez que o jogo abrir. Uma atualização do jogo pode voltar para 3 GB: se isso acontecer, o app avisa aqui.": "Вступит в силу при следующем запуске. Обновление игры может сбросить значение до 3 ГБ: приложение предупредит об этом.",
+  "Este PC tem {} de RAM: não dá para dar mais memória ao jogo com segurança, porque o Windows precisa de pelo menos 4 GB.": "На ПК {0} ОЗУ: нельзя безопасно выделить игре больше, поскольку Windows требуется не менее 4 ГБ.",
+  "Se o jogo travar ao carregar o mundo, desative mapas grandes e mods Java (aba Mods).": "Если игра зависает при загрузке мира, отключите большие карты и Java-моды (вкладка «Моды»).",
+  "Este PC tem {} de RAM: não dá para dar mais memória ao jogo com segurança, porque o Windows precisa de pelo menos 4 GB. Se o jogo travar ao carregar o mundo, desative mapas grandes e mods Java (aba Mods).": "На ПК {0} ОЗУ: нельзя безопасно выделить игре больше, поскольку Windows требуется не менее 4 ГБ. При зависании при загрузке мира отключите большие карты и Java-моды (вкладка «Моды»).",
+  "{} GB, {}": "{0} ГБ, {1}",
+  ". Vale na próxima vez que abrir o jogo.": ". Вступит в силу при следующем запуске игры.",
+  "O Project Zomboid vem limitado a": "Project Zomboid по умолчанию ограничен",
+  "3 GB de RAM": "3 ГБ ОЗУ",
+  ". Com muitos mods, mapas grandes ou mods Java (como o Viewpoint), isso costuma faltar: o jogo trava ou fecha sozinho ao carregar o mundo, com o erro": ". При множестве модов, больших картах или Java-модах (например Viewpoint) этого часто недостаточно: игра зависает или закрывается при загрузке мира с ошибкой",
+  "Agora dá para ajustar isso aqui no app, no card": "Теперь это можно настроить прямо в приложении, в разделе",
+  "do Painel: arraste a barra, veja se o valor fica bom para os seus mods e clique em": "на главной странице: передвиньте ползунок, проверьте значение для своих модов и нажмите",
+  "Hoje:": "Сейчас:",
+  "· recomendado para os seus mods:": "· рекомендуется для ваших модов:",
+  "Não exibir novamente": "Больше не показывать",
+  "Ajustar agora": "Настроить сейчас",
+  "Ilustração da barra de memória": "Иллюстрация шкалы памяти",
+  "O jogo só pode usar {} GB de memória. Com {} mods (mapas/Java), ele costuma fechar ou travar ao carregar o mundo (OutOfMemoryError).": "Игра может использовать только {0} ГБ памяти. С {1} модами (карты/Java) она часто вылетает или зависает при загрузке мира (OutOfMemoryError).",
+  "Sugestões": "Рекомендации",
+  "{} problema(s)": "Проблем: {0}",
+  "{} aviso(s)": "Предупреждений: {0}",
+  "Erro": "Ошибка",
+  "Aviso": "Предупреждение",
+  "Dica": "Совет",
+  "Buscar por nome, ID ou item…": "Поиск по названию, ID или элементу…",
+  "Todos": "Все",
+  "Ativos": "Активные",
+  "Inativos": "Неактивные",
+  "Com problema": "С проблемами",
+  "Obsoletos": "Устаревшие",
+  "Copiar lista de…": "Копировать список из…",
+  "Desativar todos": "Отключить все",
+  "Nenhum mod aqui": "Здесь нет модов",
+  "Ajuste a busca ou o filtro.": "Измените запрос или фильтр.",
+  "Nenhum mod instalado ainda": "Моды ещё не установлены",
+  "Inscreva-se em mods no Workshop (ou use a aba Recomendados) e eles aparecem aqui sozinhos.": "Подпишитесь на моды в Мастерской (или воспользуйтесь вкладкой «Рекомендации»), они появятся здесь автоматически.",
+  "não instalado": "не установлен",
+  "{} erro": "Ошибок: {0}",
+  "{} erros": "Ошибок: {0}",
+  "{} aviso": "Предупреждений: {0}",
+  "{} avisos": "Предупреждений: {0}",
+  "atualização": "обновление",
+  "mapa": "карта",
+  "só B41?": "только B41?",
+  "obsoleto": "устарел",
+  "vai ficar obsoleto?": "может устареть?",
+  "Pode ficar obsoleto em breve": "Может скоро устареть",
+  "Este ID está na lista de mods ativos, mas nenhum mod instalado usa esse ID.": "Этот ID есть в списке активных модов, но ни один установленный мод его не использует.",
+  "Remover da lista": "Удалить из списка",
+  "Precisa de": "Требует",
+  "Usado por": "Используется в",
+  "Incompatível com": "Несовместим с",
+  "Carrega depois de": "Загружается после",
+  "Mapas": "Карты",
+  "Pasta": "Папка",
+  "Autor": "Автор",
+  "Abrir pasta": "Открыть папку",
+  "{} (falta)": "{0} (отсутствует)",
+  "{} (não inscrito)": "{0} (нет подписки)",
+  "\"{}\" está na lista, mas não está instalado.": "«{0}» есть в списке, но не установлен.",
+  "Precisa de \"{}\", que está desativado.": "Требует «{0}», который отключён.",
+  "Precisa do mod \"{}\", que não está instalado.": "Требует мод «{0}», который не установлен.",
+  "Precisa do item \"{}\" do Workshop (não inscrito).": "Требует элемент Мастерской «{0}» (нет подписки).",
+  "Incompatível com \"{}\".": "Несовместим с «{0}».",
+  "Procurar no Workshop": "Поиск в Мастерской",
+  "Desativar {}": "Отключить {0}",
+  "Não tem pasta para o Build 42: provavelmente é só para o B41 e o jogo vai ignorá-lo.": "Нет папки Build 42: вероятно, мод только для B41, игра его проигнорирует.",
+  "Exige o jogo na versão {} ou mais nova (você tem {}).": "Требует версию игры {0} или новее (у вас {1}).",
+  "Feito para até a versão {} (você tem {}): obsoleto para esta versão.": "Создан для версии до {0} (у вас {1}): устарел для этой версии.",
+  "Não está mais disponível no Workshop (removido ou oculto).": "Больше недоступен в Мастерской (удалён или скрыт).",
+  "Marcado pelo autor como obsoleto/descontinuado (no nome ou na descrição). Veja a página: talvez outro mod o substitua.": "Автор пометил мод как устаревший или заброшенный (в названии или описании). Проверьте страницу: возможно, есть замена.",
+  "Feito para até a versão {}: deve parar de funcionar na próxima atualização do jogo.": "Создан для версии до {0}: вероятно, перестанет работать после следующего обновления игры.",
+  "Sem atualização há mais de 1 ano ({}): pode estar abandonado e quebrar numa atualização do jogo.": "Не обновлялся более года ({0}): возможно, заброшен и сломается после обновления игры.",
+  "Há atualização no Workshop. A Steam baixa sozinha; se demorar, abra os downloads da Steam.": "В Мастерской есть обновление. Steam загрузит его автоматически; если долго, откройте загрузки Steam.",
+  "Este ID existe em {} lugares (Workshop/local). O jogo usa só um.": "Этот ID существует в {0} местах (Мастерская/локально). Игра использует только один.",
+  "\"{}\" precisa do ZombieBuddy instalado no jogo. {}": "«{0}» требует установленного в игру ZombieBuddy. {1}",
+  "{} mods precisam do ZombieBuddy instalado no jogo. {}": "Модов, требующих установленного ZombieBuddy: {0}. {1}",
+  "Instalar ZombieBuddy": "Установить ZombieBuddy",
+  "Reparar ZombieBuddy": "Восстановить ZombieBuddy",
+  "Pode conflitar com \"{}\": os dois alteram {} ponto(s) (ex.: {}). Vale o de \"{}\", que carrega por último.": "Возможен конфликт с «{0}»: оба меняют {1} элементов (например {2}). Приоритет у «{3}», который загружается последним.",
+  "{} par(es) de mods ativos alteram os mesmos pontos (o último a carregar vence).": "Пар активных модов, меняющих одинаковые элементы: {0} (приоритет у последнего).",
+  "Ver mapa de conflitos": "Посмотреть карту конфликтов",
+  "A ordem de carregamento pode ser ajustada para respeitar dependências.": "Порядок загрузки можно скорректировать с учётом зависимостей.",
+  "Ajustar ordem": "Исправить порядок",
+  "Ativado": "Включён",
+  "+ dependências: {}": " + зависимости: {0}",
+  "Faltam mods necessários: {}. Veja a aba Mods.": "Не хватает необходимых модов: {0}. См. вкладку «Моды».",
+  "Mods incompatíveis": "Несовместимые моды",
+  "\"{}\" é incompatível com:": "«{0}» несовместим с:",
+  "Desativar esses e continuar?": "Отключить их и продолжить?",
+  "Desativar e continuar": "Отключить и продолжить",
+  "Outros mods precisam deste": "Другие моды зависят от этого",
+  "Estes mods precisam de \"{}\":": "Эти моды требуют «{0}»:",
+  "Desativar todos?": "Отключить их все?",
+  "Este item não tem mods reconhecidos.": "В этом элементе нет распознанных модов.",
+  "\"{}\" tem {} mods. Escolha quais ativar.": "«{0}» содержит {1} модов. Выберите нужные.",
+  "Você já está inscrito em tudo isso.": "Вы уже подписаны на всё это.",
+  "✓ Inscrito em": "✓ Подписка на",
+  "baixado e ativado.": "загружен и активирован.",
+  "baixado. Ele tem {} mods: escolha na aba Mods.": "загружен. Содержит {0} модов: выберите их во вкладке «Моды».",
+  "O jogo está aberto: as mudanças valem quando você reiniciar o jogo (ou recarregar o save).": "Игра запущена: изменения вступят в силу после перезапуска игры (или перезагрузки сохранения).",
+  "Erro ao salvar: {}": "Ошибка сохранения: {0}",
+  "Não foi possível consultar o Workshop: {}": "Не удалось связаться с Мастерской: {0}",
+  "Não foi possível varrer os conflitos: {}": "Не удалось проверить конфликты: {0}",
+  "Não foi possível carregar os recomendados: {}": "Не удалось загрузить рекомендации: {0}",
+  "Falha ao instalar o ZombieBuddy: {}": "Не удалось установить ZombieBuddy: {0}",
+  "Feche o Project Zomboid para instalar o ZombieBuddy.": "Закройте Project Zomboid для установки ZombieBuddy.",
+  "Feche o jogo para instalar o ZombieBuddy.": "Закройте игру для установки ZombieBuddy.",
+  "ZombieBuddy instalado:": "ZombieBuddy установлен:",
+  "Copiado {} para a pasta do jogo": "Файл {0} скопирован в папку игры",
+  "Removida atualização pendente antiga (ZombieBuddy.jar.new)": "Удалено старое ожидающее обновление (ZombieBuddy.jar.new)",
+  "Adicionado -agentlib:zbNative ao ProjectZomboid64.json": "Добавлен -agentlib:zbNative в ProjectZomboid64.json",
+  "Adicionado -agentlib:zbNative ao ProjectZomboid64.bat": "Добавлен -agentlib:zbNative в ProjectZomboid64.bat",
+  "Removido -agentlib:zbNative do ProjectZomboid64.json": "Удалён -agentlib:zbNative из ProjectZomboid64.json",
+  "Removido -agentlib:zbNative do ProjectZomboid64.bat": "Удалён -agentlib:zbNative из ProjectZomboid64.bat",
+  "Nada a fazer: já estava tudo certo.": "Ничего не требуется: всё уже настроено.",
+  "Apagado {}": "Удалено: {0}",
+  "O ZombieBuddy não estava instalado.": "ZombieBuddy не был установлен.",
+  "Atenção: as Opções de inicialização da Steam ainda têm -agentlib:zbNative. Remova manualmente em Propriedades do jogo.": "Примечание: в параметрах запуска Steam остался -agentlib:zbNative. Удалите вручную в свойствах игры.",
+  "Pasta do jogo não encontrada.": "Папка игры не найдена.",
+  "Feche o Project Zomboid antes de mudar a memória.": "Закройте Project Zomboid перед изменением памяти.",
+  "Valor fora do permitido (2048 a {} MB).": "Значение вне диапазона (2048–{0} МБ).",
+  "Não encontrei a configuração de memória (-Xmx) no lançador do jogo (ProjectZomboid64.json/.bat). Uma atualização do jogo pode ter mudado o formato; verifique os arquivos do jogo na Steam.": "Не найдена настройка памяти (-Xmx) в файлах запуска (ProjectZomboid64.json/.bat). Обновление игры могло изменить формат; проверьте файлы игры в Steam.",
+  "Feche o Project Zomboid antes de instalar o ZombieBuddy.": "Закройте Project Zomboid перед установкой ZombieBuddy.",
+  "O ZombieBuddy ainda não foi baixado pelo Workshop. Inscreva-se primeiro.": "ZombieBuddy ещё не загружен из Мастерской. Сначала подпишитесь.",
+  "Arquivo {} não encontrado no item do Workshop.": "Файл {0} не найден в элементе Мастерской.",
+  "Feche o Project Zomboid antes de remover o ZombieBuddy.": "Закройте Project Zomboid перед удалением ZombieBuddy.",
+  "Feche o Project Zomboid antes de mexer no ZombieBuddy.": "Закройте Project Zomboid перед изменением ZombieBuddy.",
+  "Perfil não encontrado.": "Профиль не найден.",
+  "Pasta fora das pastas do jogo.": "Папка находится вне каталогов игры.",
+  "Comando desconhecido: {}": "Неизвестная команда: {0}",
+  "Nome inválido: \"{}\".": "Недопустимое имя: «{0}».",
+  "ID do Workshop inválido: \"{}\".": "Недопустимый ID Мастерской: «{0}».",
+  "A operação \"{}\" demorou demais. Talvez o antivírus esteja verificando arquivos do jogo; tente de novo em instantes.": "Операция «{0}» заняла слишком много времени. Возможно, антивирус проверяет файлы игры; попробуйте снова.",
+  "Corrigido: {} item(ns); {} para inscrever. Incompatibilidades ficam para você decidir.": "Исправлено: {0}; требуется подписаться на {1}. Решение о несовместимостях остаётся за вами.",
+  "Corrigido: {} item(ns). Incompatibilidades ficam para você decidir.": "Исправлено: {0}. Решение о несовместимостях остаётся за вами.",
+  "Nada para corrigir automaticamente.": "Нечего исправлять автоматически.",
+  "Remover ZombieBuddy": "Удалить ZombieBuddy",
+  "Isto apaga zbNative.dll e ZombieBuddy.jar da pasta do jogo e tira o -agentlib:zbNative do lançador.": "Удаляет zbNative.dll и ZombieBuddy.jar из папки игры и -agentlib:zbNative из настроек запуска.",
+  "Mods Java (como o Viewpoint) deixam de funcionar.": "Java-моды (например Viewpoint) перестанут работать.",
+  "Copiar lista de mods": "Копировать список модов",
+  "Substituir os {} mods de \"{}\" pelos {} de \"{}\"?": "Заменить {0} модов профиля «{1}» на {2} из «{3}»?",
+  "Copiar": "Копировать",
+  "Desativar os {} mods de \"{}\"?": "Отключить {0} модов профиля «{1}»?",
+  "Agora": "Теперь",
+  "carrega depois de": "загружается после",
+  "e vence onde os dois se cruzam.": "и имеет приоритет при пересечении.",
+  "A configuração do ZombieBuddy sumiu (provavelmente uma atualização do jogo). Clique em": "Настройка ZombieBuddy отсутствует (вероятно, после обновления игры). Нажмите",
+  "no Painel.": "на главной странице.",
+  "Tudo pronto!": "Всё готово!",
+  "ZombieBuddy e Project Viewpoint estão instalados e ativos no perfil": "ZombieBuddy и Project Viewpoint установлены и активированы в профиле",
+  "Ao abrir o jogo:": "При запуске игры:",
+  "O ZombieBuddy vai perguntar se pode carregar o Java do Viewpoint: clique em": "ZombieBuddy спросит разрешение на загрузку Java Viewpoint: нажмите",
+  "e depois em": "а затем",
+  "salvar a decisão": "сохраните решение",
+  "No menu principal, o texto \"ZombieBuddy … loaded\" no canto superior esquerdo confirma que funcionou.": "В главном меню надпись «ZombieBuddy … loaded» в левом верхнем углу подтвердит успех.",
+  "Dentro do jogo:": "В игре:",
+  "liga a primeira pessoa e": "переключает вид от первого лица, а",
+  "abre as opções do Viewpoint.": "открывает настройки Viewpoint.",
+  "Quer ver os addons recomendados?": "Посмотреть рекомендуемые дополнения?",
+  "Ver recomendados": "Посмотреть рекомендации",
+  "Inscrição {} de {}: {}": "Подписка {0} из {1}: {2}",
+  "Na página que abriu na Steam, clique em": "На открывшейся странице Steam нажмите",
+  "Inscrever-se": "Подписаться",
+  ". Assim que a Steam registrar, eu sigo sozinho.": ". После регистрации подписки в Steam процесс продолжится автоматически.",
+  "Abrir de novo": "Открыть снова",
+  "Pular": "Пропустить",
+  "Aguardando a Steam baixar \"{}\"": "Ожидание загрузки «{0}» через Steam",
+  "Aguardando a Steam baixar {} mods": "Ожидание загрузки {0} модов через Steam",
+  "Quando chegar, ativo sozinho em": "После загрузки мод будет активирован в",
+  "Parar de esperar": "Прекратить ожидание",
+  "Aguardando inscrição": "Ожидание подписки",
+  "A Steam ainda não registrou a inscrição. Na página que abriu, clique em": "Steam ещё не зарегистрировал подписку. На открытой странице нажмите",
+  "Baixando…": "Загрузка…",
+  "A Steam está baixando agora.": "Steam загружает мод.",
+  "Download pausado": "Загрузка приостановлена",
+  "O download está": "Загрузка",
+  "pausado": "приостановлена",
+  "na Steam. Abra os Downloads e retome.": "в Steam. Откройте загрузки и возобновите её.",
+  "Na fila da Steam": "В очереди Steam",
+  "A Steam baixa um item por vez e está ocupada com": "Steam загружает по одному элементу и сейчас занят",
+  ". Em Downloads, clique na seta": ". В загрузках нажмите стрелку",
+  "do Project Zomboid para baixar primeiro.": "рядом с Project Zomboid, чтобы загрузить его первым.",
+  "Está na fila de downloads da Steam.": "В очереди загрузок Steam.",
+  "Esperando a Steam": "Ожидание Steam",
+  "Inscrição registrada. A Steam deve começar o download em instantes (às vezes só ao abrir o jogo).": "Подписка зарегистрирована. Steam скоро начнёт загрузку (иногда только при запуске игры).",
+  "Nenhum mod ativo": "Нет активных модов",
+  "Ative mods em": "Включите моды в",
+  "para ver onde eles se cruzam.": "чтобы увидеть пересечения.",
+  "verificando scripts e mapas…": "проверка скриптов и карт…",
+  "Verificando…": "Проверка…",
+  "Nenhum conflito": "Нет конфликтов",
+  "Os {} mods ativos não mexem nas mesmas coisas.": "Активные моды ({0}) не изменяют одни и те же элементы.",
+  "{} conflito precisa da sua atenção": "Конфликтов, требующих внимания: {0}",
+  "{} conflitos precisam da sua atenção": "Конфликтов, требующих внимания: {0}",
+  "Nada sério": "Ничего серьёзного",
+  "Quando dois mods mexem na mesma coisa, vale o que carrega por último. Em cada caso você pode escolher quem vence, desativar um deles ou ignorar o alerta.": "Когда два мода меняют одно и то же, приоритет у загружаемого последним. Можно выбрать приоритетный, отключить один из них или игнорировать предупреждение.",
+  "Mapa visual": "Карта конфликтов",
+  "Esconder mapa": "Скрыть карту",
+  "Precisam de atenção": "Требуют внимания",
+  "Esperados": "Ожидаемые",
+  "Ignorados": "Игнорируемые",
+  "Nada aqui": "Здесь ничего нет",
+  "Incompatível": "Несовместимость",
+  "Atenção": "Внимание",
+  "Só visual": "Только визуальный",
+  "Esperado": "Ожидаемый",
+  "Ignorar": "Игнорировать",
+  "Voltar a mostrar": "Показать снова",
+  "Já sei, não mostrar mais como alerta": "Понятно, не показывать как предупреждение",
+  "Voltar a mostrar em Precisam de atenção": "Снова показать в разделе «Требуют внимания»",
+  "Vence:": "Приоритет:",
+  "(#{}, carrega por último).": "(№{0}, загружается последним).",
+  "Fazer {} vencer": "Приоритет для {0}",
+  "Carregar {} depois de {}": "Загрузить {0} после {1}",
+  "Ver os {} ponto(s) ▾": "Показать элементы ({0}) ▾",
+  "Ocultar detalhes ▴": "Скрыть подробности ▴",
+  "célula {}": "ячейка {0}",
+  "Maiores cruzamentos": "Крупнейшие пересечения",
+  "O autor diz que estes mods não funcionam juntos: pode dar erro, travar ou corromper o save.": "Автор сообщает, что моды несовместимы: возможны ошибки, зависания или повреждение сохранения.",
+  "Um arquivo de código de {} é trocado pelo de {} ({}). Parte do que {} faz pode parar de funcionar.": "Один файл кода {0} заменяется файлом {1} ({2}). Часть функций {3} может перестать работать.",
+  "{} arquivos de código de {} são trocados pelo de {} ({}). Parte do que {} faz pode parar de funcionar.": "Файлов кода ({0}) мода {1} заменяются файлами {2} ({3}). Часть функций {4} может перестать работать.",
+  "Um item existe nos dois ({}): fica a versão de {} (peso, dano, aparência, receitas).": "Один предмет есть в обоих модах ({0}): используется версия {1} (вес, урон, вид, рецепты).",
+  "{} itens existem nos dois ({}): fica a versão de {} (peso, dano, aparência, receitas).": "Предметы ({0}) есть в обоих модах ({1}): используется версия {2} (вес, урон, вид, рецепты).",
+  "Um veículo existe nos dois ({}): fica a versão de {}.": "Один транспорт есть в обоих модах ({0}): используется версия {1}.",
+  "{} veículos existem nos dois ({}): fica a versão de {}.": "Транспорт ({0}) есть в обоих модах ({1}): используется версия {2}.",
+  "Uma receita/conserto existe nos dois ({}): só a de {} vale.": "Один рецепт/исправление есть в обоих ({0}): действует только версия {1}.",
+  "{} receitas/consertos existem nos dois ({}): só a de {} vale.": "Рецепты/исправления ({0}) есть в обоих ({1}): действует только версия {2}.",
+  "Um modelo 3D/som existe nos dois: a aparência de {} substitui a de {}. Normalmente não quebra nada.": "Одна 3D-модель/звук есть в обоих модах: версия {0} заменяет {1}. Обычно это безопасно.",
+  "{} modelos 3D/sons existem nos dois: a aparência de {} substitui a de {}. Normalmente não quebra nada.": "3D-модели/звуки ({0}) есть в обоих: версия {1} заменяет {2}. Обычно это безопасно.",
+  "{} definição(ões) de script em comum ({}): vale a de {}.": "Общие определения скриптов ({0}, {1}): приоритет у {2}.",
+  "Um arquivo de script de {} é trocado pelo de {} ({}).": "Один файл скрипта {0} заменяется файлом {1} ({2}).",
+  "{} arquivos de script de {} são trocados pelo de {} ({}).": "Файлы скриптов ({0}) мода {1} заменяются файлами {2} ({3}).",
+  "Os dois mapas ocupam a mesma célula do mundo: ali a construção de {} cobre a de {} (prédios cortados ou sobrepostos).": "Обе карты используют одну ячейку мира: здания {0} перекрывают здания {1} (обрезанные или пересекающиеся здания).",
+  "Os dois mapas ocupam {} células iguais do mundo: ali a construção de {} cobre a de {} (prédios cortados ou sobrepostos).": "Обе карты используют одинаковые ячейки ({0}): здания {1} перекрывают здания {2} (обрезанные или пересекающиеся здания).",
+  "{} depende de {}: a sobreposição é proposital.": "{0} зависит от {1}: пересечение намеренное.",
+  "{} parece ser um patch/correção do outro: a sobreposição é proposital.": "{0} похож на патч/исправление другого мода: пересечение намеренное.",
+  "Os autores já definiram esta ordem de carregamento: a sobreposição é proposital.": "Авторы уже определили этот порядок загрузки: пересечение намеренное.",
+  "{} declara incompatibilidade com {}": "{0} заявляет несовместимость с {1}",
+  "Arquivos (lua/scripts)": "Файлы (Lua/скрипты)",
+  "Objetos de script (itens, veículos, receitas…)": "Объекты скриптов (предметы, транспорт, рецепты…)",
+  "Células de mapa": "Ячейки карты",
+  "Incompatibilidade declarada": "Заявленная несовместимость",
+  "{} × {}: {}. Clique para ver.": "{0} × {1}: {2}. Нажмите для просмотра.",
+  "{} × {}: {} (ignorado). Clique para ver.": "{0} × {1}: {2} (игнорируется). Нажмите для просмотра.",
+  "Buscando addons do Viewpoint no Workshop…": "Загрузка дополнений Viewpoint из Мастерской…",
+  "Base": "Основные",
+  "Obrigatórios para o Viewpoint funcionar": "Необходимы для работы Viewpoint",
+  "Essenciais": "Важные",
+  "Correções e modelos 3D que quase todo mundo usa": "Исправления и 3D-модели, которые используют почти все",
+  "Inscrever e ativar os {} que faltam": "Подписаться и включить недостающие ({0})",
+  "Todos inscritos": "Все подписки оформлены",
+  "Populares da comunidade": "Популярное в сообществе",
+  "Addons que dependem do Viewpoint, por número de inscritos": "Дополнения, зависящие от Viewpoint, по числу подписчиков",
+  "⟳ Atualizar": "⟳ Обновить",
+  "Inscrito": "Подписка оформлена",
+  "Obsoleto": "Устаревшие",
+  "Abrir os Downloads da Steam": "Открыть загрузки Steam",
+  "Inscrever e ativar": "Подписаться и включить",
+  "Clique para desativar": "Нажмите для отключения",
+  "✓ Ativo": "✓ Активирован",
+  "A lista \"Populares\" vem ao vivo do Workshop. Itens marcados como": "Список «Популярное в сообществе» загружается из Мастерской. Элементы с пометкой",
+  "dizem no título que não são mais necessários nas versões novas do Viewpoint. Os addons são da comunidade: confira a página de cada um antes de usar em servidor.": "указывают в названии, что больше не нужны в новых версиях Viewpoint. Дополнения созданы сообществом: проверяйте страницы перед использованием на сервере.",
+  "Obrigatório. Carregador Java que o Viewpoint usa.": "Обязательно. Загрузчик Java для Viewpoint.",
+  "O mod principal: primeira e terceira pessoa com motor gráfico 3D.": "Основной мод: вид от первого и третьего лица с 3D-движком.",
+  "Pacote oficial de modelos 3D para móveis e objetos (indicado na página do Viewpoint).": "Официальный набор 3D-моделей мебели и предметов (ссылка на странице Viewpoint).",
+  "Corrige superfícies (mesas, balcões) em 3D.": "Исправляет поверхности (столы, стойки) в 3D.",
+  "Corrige portas em 3D.": "Исправляет двери в 3D.",
+  "Corrige luzes e lâmpadas.": "Исправляет свет и лампы.",
+  "Corrige barricadas em 3D.": "Исправляет баррикады в 3D.",
+  "Melhorias de qualidade de vida para jogar em primeira pessoa.": "Улучшения удобства игры от первого лица.",
+  "Interface adaptada à primeira pessoa.": "Интерфейс для вида от первого лица.",
+  "Entrar no servidor de outra pessoa": "Присоединиться к чужому серверу",
+  "O jogo baixa sozinho os mods do servidor ao conectar.": "Игра загрузит моды сервера самостоятельно при подключении.",
+  "ZombieBuddy instalado: pronto para servidores com Viewpoint": "ZombieBuddy установлен: всё готово для серверов с Viewpoint",
+  "Se o servidor usa Viewpoint, instale o ZombieBuddy no Painel antes": "Если сервер использует Viewpoint, сначала установите ZombieBuddy на главной странице",
+  "Steam aberta": "Steam открыт",
+  "Steam fechada (precisa estar aberta para baixar os mods)": "Steam закрыт (должен быть открыт для загрузки модов)",
+  "Na primeira conexão, o ZombieBuddy pode pedir aprovação para carregar o Java do Viewpoint. Clique em": "При первом подключении ZombieBuddy может запросить разрешение загрузить Java Viewpoint. Нажмите",
+  "Hospedar o seu servidor": "Создать свой сервер",
+  "Configurações criadas em": "Настройки, созданные в разделе",
+  "Hospedar": "Хостинг",
+  "no menu do jogo aparecem aqui.": "в меню игры, появятся здесь.",
+  "Ao editar um servidor, o app atualiza juntos": "При редактировании сервера приложение одновременно обновляет",
+  "e os mapas de mods em": "и карты модов в",
+  ", com dependências e ordem. Uma cópia de segurança vai para a pasta": ", с зависимостями и порядком загрузки. Резервная копия сохраняется в папке",
+  "Seus servidores": "Ваши серверы",
+  "{} configuração(ões)": "Конфигураций: {0}",
+  "perfil atual": "текущий профиль",
+  "Arquivo": "Файл",
+  "Editar mods": "Изменить моды",
+  "Nenhum servidor ainda": "Серверов пока нет",
+  "No jogo, vá em": "В игре откройте",
+  "Hospedar → Gerenciar configurações": "Хостинг → Управление настройками",
+  "e crie um. Ele aparece aqui na hora.": "и создайте сервер. Он сразу появится здесь."
+};
 const TR_EXACT = new Map(), TR_PAT = [];
-for (const [k, v] of Object.entries(TR)) {
+for (const [k, v] of Object.entries(RU_ON ? TR_RU : TR)) {
   if (!k.includes("{}")) { TR_EXACT.set(k, v); continue; }
   const parts = k.split("{}");
   TR_PAT.push({
@@ -623,7 +1043,7 @@ function trTree(root) {
   for (let n; (n = w.nextNode());) trNode(n);
   trAttrs(root); root.querySelectorAll("*").forEach(trAttrs);
 }
-if (EN_ON) {
+if (EN_ON || RU_ON) {
   trTree(document.body);
   new MutationObserver(ms => {
     for (const m of ms) {
@@ -682,12 +1102,12 @@ const store = {
 function ago(unix) {
   if (!unix) return "—";
   const s = Date.now() / 1000 - unix;
-  if (s < 3600) return Math.max(1, Math.round(s / 60)) + L(" min atrás", " min ago");
-  if (s < 86400) return Math.round(s / 3600) + L(" h atrás", " h ago");
-  if (s < 86400 * 30) { const d = Math.round(s / 86400); return d + (d === 1 ? L(" dia atrás", " day ago") : L(" dias atrás", " days ago")); }
+  if (s < 3600) return Math.max(1, Math.round(s / 60)) + L(" min atrás", " min ago", " мин назад");
+  if (s < 86400) return Math.round(s / 3600) + L(" h atrás", " h ago", " ч назад");
+  if (s < 86400 * 30) { const d = Math.round(s / 86400); return d + (d === 1 ? L(" dia atrás", " day ago", " дн. назад") : L(" dias atrás", " days ago", " дн. назад")); }
   return new Date(unix * 1000).toLocaleDateString(LOC);
 }
-const fmtN = n => n == null ? "" : n >= 1e6 ? (n / 1e6).toLocaleString(LOC, {minimumFractionDigits: 1, maximumFractionDigits: 1}) + L(" mi", "M") : n >= 1e3 ? Math.round(n / 1e3) + L(" mil", "k") : String(n);
+const fmtN = n => n == null ? "" : n >= 1e6 ? (n / 1e6).toLocaleString(LOC, {minimumFractionDigits: 1, maximumFractionDigits: 1}) + L(" mi", "M", " млн") : n >= 1e3 ? Math.round(n / 1e3) + L(" mil", "k", " тыс.") : String(n);
 // URL para url('...') em style: o HTML decodifica &#39; antes do CSS, então aspas/parênteses viram %xx
 const cssUrl = u => /^https:\/\//i.test(u || "") ? encodeURI(u).replace(/['()]/g, c => "%" + c.charCodeAt(0).toString(16)) : "";
 const thumbUrl = (u, w = 160, h = 160) => u ? u + (u.includes("?") ? "&" : "?") + `imw=${w}&imh=${h}&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true` : null;
@@ -710,7 +1130,7 @@ function modal(title, body, okText = "Confirmar", cancelText = "Cancelar", dange
     box.innerHTML = `<div class="modalbg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h3 id="modalTitle">${esc(title)}</h3><div class="mb">${body}</div>
       <div class="mf">${cancelText ? `<button class="btn" data-m="0">${esc(cancelText)}</button>` : ""}
       <button class="btn ${danger ? "" : "primary"}" data-m="1">${esc(okText)}</button></div></div></div>`;
-    const close = ok => { document.removeEventListener("keydown", key, true); box.innerHTML = ""; before?.focus?.(); res(ok); };
+    const close = ok => { document.removeEventListener("keydown", key, true); box.innerHTML = ""; before?.focus?.({preventScroll: true}); res(ok); };
     const key = e => {
       if (e.key === "Escape") { e.preventDefault(); close(false); return; }
       if (e.key !== "Tab") return;
@@ -846,7 +1266,7 @@ function memCard() {
   const a = pct(need.mb * 0.75), b = pct(need.mb), c = pct(m.totalMb - 6144);
   const track = `linear-gradient(90deg,#e5534bb0 0 ${a}%,#e3a63bb0 ${a}% ${b}%,#4fb477b0 ${b}% ${c}%,#e3a63bb0 ${c}% 100%)`;
   const ticks = [MEM_MIN, ...[4096, 8192, 12288, 16384, 24576, 32768].filter(x => x < max - 1024), max];
-  const what = [`${need.mods} ${L("mods ativos", "enabled mods")}`, need.java ? `${need.java} ${L("com Java", "with Java")}` : "", need.maps ? `${need.maps} ${L("com mapa", "with maps")}` : ""].filter(Boolean).join(", ");
+  const what = [`${need.mods} ${L("mods ativos", "enabled mods", "активных модов")}`, need.java ? `${need.java} ${L("com Java", "with Java", "с Java")}` : "", need.maps ? `${need.maps} ${L("com mapa", "with maps", "с картами")}` : ""].filter(Boolean).join(", ");
   const pending = v !== m.xmxMb;
   return `<div class="card" id="memCard">
     <h2>Memória do jogo</h2>
@@ -1051,7 +1471,7 @@ async function saveProfile() {
     dirty = false;
     P.exists = true;
     $("#savechip").className = "savechip ok"; $("#savechip").textContent = "✓ Salvo";
-    setTimeout(() => { if ($("#savechip").textContent === "✓ Salvo") $("#savechip").textContent = ""; }, 2500);
+    setTimeout(() => { if (!dirty && $("#savechip").classList.contains("ok")) $("#savechip").textContent = ""; }, 2500);
     if (S.env.gameRunning) toast("O jogo está aberto: as mudanças valem quando você reiniciar o jogo (ou recarregar o save).", "warn", 6000);
   } catch (e) {
     $("#savechip").textContent = "";
@@ -1061,6 +1481,54 @@ async function saveProfile() {
 }
 
 /* ---------- ativar / desativar ---------- */
+// Enable all installed unique Mod IDs, regardless of the current search/filter.
+async function enableAll() {
+  const profile = P.key;
+  const ids = [...I.modsById.keys()];
+  const added = ids.filter(id => !P.active.includes(id));
+  if (!added.length) return;
+  const ok = await modal(L("Ativar todos", "Enable all", "Включить все"),
+    L("Ativar " + added.length + ' mods instalados em "' + esc(profLabel()) + '"? Isso pode incluir variantes incompatíveis, mods obsoletos ou de outra versão. Verifique os problemas antes de jogar.',
+      "Enable " + added.length + ' installed mods in "' + esc(profLabel()) + '"? This may include incompatible variants, obsolete mods or mods for another game version. Review the issues before playing.',
+      'Включить ' + added.length + ' установленных модов в профиле «' + esc(profLabel()) + '»? Возможны несовместимые варианты, устаревшие моды и моды для другой версии игры. Проверьте конфликты перед запуском.'),
+    L("Ativar todos", "Enable all", "Включить все"), L("Cancelar", "Cancel"));
+  if (!ok || P.key !== profile) return;
+  P.active = computeOrder([...P.active, ...ids]);
+  scheduleSave(); render();
+}
+
+// Keep the last pre-disable list, independently for every profile.
+const lastDisabledKey = () => "lastDisabled." + P.key;
+function lastDisabled() {
+  const value = store.get(lastDisabledKey(), []);
+  return Array.isArray(value) ? value.filter(id => typeof id === "string" && id.length) : [];
+}
+async function disableAllWithSnapshot() {
+  const profile = P.key;
+  if (!P.active.length) return;
+  const ok = await modal("Desativar todos", "Desativar os " + P.active.length + ' mods de "' + esc(profLabel()) + '"?', "Desativar", "Cancelar", true);
+  if (!ok || P.key !== profile || !P.active.length) return;
+  const snapshot = [...P.active];
+  store.set(lastDisabledKey(), snapshot);
+  if (JSON.stringify(lastDisabled()) !== JSON.stringify(snapshot)) {
+    toast(L("Não foi possível guardar a lista anterior. Nenhum mod foi desativado.",
+      "Could not save the previous list. No mods were disabled.", "Не удалось сохранить прежний список. Моды не отключены."), "err", 7000);
+    return;
+  }
+  P.active = []; scheduleSave(); render();
+}
+async function restoreLastDisabled() {
+  const profile = P.key, ids = lastDisabled();
+  if (!ids.length) return;
+  const ok = await modal(L("Restaurar lista anterior", "Restore previous list", "Восстановить прежний список"),
+    L('Substituir a lista atual de "' + esc(profLabel()) + '" pelos ' + ids.length + " mods anteriores a Desativar todos?",
+      'Replace the current list in "' + esc(profLabel()) + '" with the ' + ids.length + " mods from before Disable all?",
+      'Заменить текущий список профиля «' + esc(profLabel()) + '» на прежний набор (' + ids.length + ' модов)?'),
+    L("Restaurar", "Restore"), L("Cancelar", "Cancel"));
+  if (!ok || P.key !== profile) return;
+  P.active = [...ids]; scheduleSave(); render();
+}
+
 async function setActive(id, on, quiet = false) {
   const act = new Set(P.active);
   if (on) {
@@ -1438,9 +1906,9 @@ document.addEventListener("click", async e => {
     }
     case "recRefresh": return loadRec(true);
     case "editSrv": await switchProfile(v); return setView("mods");
-    case "disableAll":
-      if (await modal("Desativar todos", `Desativar os ${P.active.length} mods de "${esc(profLabel())}"?`, "Desativar", "Cancelar", true)) { P.active = []; scheduleSave(); render(); }
-      return;
+    case "enableAll": return enableAll();
+    case "restoreLastDisabled": return restoreLastDisabled();
+    case "disableAll": return disableAllWithSnapshot();
   }
 });
 document.addEventListener("change", async e => {
@@ -1468,8 +1936,9 @@ function render() {
   const c = $("#content");
   const st = c.scrollTop;
   c.innerHTML = view === "dash" ? viewDash() : view === "mods" ? viewMods() : view === "rec" ? viewRec() : view === "map" ? viewMap() : viewSrv();
-  c.scrollTop = st;
   if (view === "mods") renderList();
+  // Restore after the list exists, otherwise the browser clamps scrollTop.
+  c.scrollTop = st;
   if (view === "map" && cfFocus) { document.getElementById("cf-" + cfFocus)?.scrollIntoView({block: "center", behavior: "smooth"}); cfFocus = null; }
   renderQueue();
   if (zbBusy) document.querySelectorAll('[data-a="zb"],[data-a="setup"],[data-a="zbInstall"]').forEach(b => {
@@ -1626,7 +2095,9 @@ function viewMods() {
     </div>
     <span style="flex:1"></span>
     ${others.length ? `<select id="copyFrom" style="min-width:0"><option value="">Copiar lista de…</option>${others.map(p => `<option value="${esc(p.key)}">${esc(p.label)}</option>`).join("")}</select>` : ""}
-    ${P.active.length ? `<button class="btn ghost sm" data-a="disableAll">Desativar todos</button>` : ""}
+    ${lastDisabled().length ? `<button class="btn sm" data-a="restoreLastDisabled">${L("Restaurar lista anterior", "Restore previous list", "Восстановить прежний список")}</button>` : ""}
+    <button class="btn ok sm" data-a="enableAll" ${n.off ? "" : "disabled"}>${L("Ativar todos", "Enable all", "Включить все")}</button>
+    <button class="btn ghost sm" data-a="disableAll" ${P.active.length ? "" : "disabled"}>Desativar todos</button>
   </div>
   <div class="list" id="list"></div>`;
 }
@@ -1675,7 +2146,7 @@ function modRow(m, A, act) {
   else if (iss.some(i => i.tag === "soon")) b.push(`<span class="badge" title="Pode ficar obsoleto em breve">vai ficar obsoleto?</span>`);
   if (m.source === "local") b.push(`<span class="badge">local</span>`);
   const thumb = it?.preview ? `<img class="thumb" loading="lazy" src="${esc(thumbUrl(it.preview, 96, 96))}">` : `<div class="thumb ph">${esc((m.name || "?").slice(0, 2).toUpperCase())}</div>`;
-  const sub = [m.id !== m.name ? m.id : null, it?.title && it.title !== m.name ? it.title : null, it?.remoteTimeUpdated ? L("atualizado ", "updated ") + ago(it.remoteTimeUpdated) : null].filter(Boolean).map(esc).join(" · ");
+  const sub = [m.id !== m.name ? m.id : null, it?.title && it.title !== m.name ? it.title : null, it?.remoteTimeUpdated ? L("atualizado ", "updated ",  "обновлено ") + ago(it.remoteTimeUpdated) : null].filter(Boolean).map(esc).join(" · ");
   const open = expanded.has(m.key);
   return `<div class="mod ${on ? "active" : ""}">
     <div class="line" data-a="expand" data-v="${esc(m.key)}">
@@ -1721,7 +2192,7 @@ function recCategory(r) {
   if (t.some(x => ["Models", "Textures", "Terrain", "Map"].includes(x))) return "vis";
   return "other";
 }
-const REC_CATS = [["all", L("Todos", "All")], ["vis", L("Visual e 3D", "Visual & 3D")], ["ui", L("Interface e QOL", "UI & QoL")], ["weap", L("Armas", "Weapons")], ["veh", L("Veículos", "Vehicles")], ["other", L("Outros", "Other")]];
+const REC_CATS = [["all", L("Todos", "All")], ["vis", L("Visual e 3D", "Visual & 3D", "Визуал и 3D")], ["ui", L("Interface e QOL", "UI & QoL", "Интерфейс и удобство")], ["weap", L("Armas", "Weapons", "Оружие")], ["veh", L("Veículos", "Vehicles", "Транспорт")], ["other", L("Outros", "Other", "Прочее")]];
 function recCard(r, note) {
   const inst = I.items.has(r.id), on = inst && itemActive(r.id), pend = pendingActivate.has(r.id) || isSubscribed(r.id);
   const obsolete = /not needed/i.test(r.title);
@@ -1735,7 +2206,7 @@ function recCard(r, note) {
     <div class="img" style="background-image:url('${esc(cssUrl(r.preview ? r.preview + (r.preview.includes("?") ? "&" : "?") + "imw=512" : ""))}')"><div class="tl">
       ${inst ? `<span class="badge ok">Inscrito</span>` : ""}${obsolete ? `<span class="badge warn">Obsoleto</span>` : ""}</div></div>
     <div class="bd"><b>${esc(r.title)}</b>
-      <div class="meta">${fmtN(r.subscriptions)} ${L("inscritos", "subscribers")} · ${L("atualizado", "updated")} ${ago(r.timeUpdated)}${cat && !note ? " · " + cat : ""}</div>
+      <div class="meta">${fmtN(r.subscriptions)} ${L("inscritos", "subscribers", "подписчиков")} · ${L("atualizado", "updated", "обновлено")} ${ago(r.timeUpdated)}${cat && !note ? " · " + cat : ""}</div>
       ${note ? `<div class="nt">${esc(note)}</div>` : r.shortDesc ? `<div class="nt" style="color:var(--muted);font-size:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(r.shortDesc)}</div>` : ""}
     </div>
     <div class="ft">${btn}<span class="sp"></span><a style="font-size:12px" data-a="ws" data-v="${r.id}">Workshop ↗</a></div>

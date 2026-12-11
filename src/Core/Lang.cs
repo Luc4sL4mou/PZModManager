@@ -1,24 +1,25 @@
 namespace PZModManager.Core;
 
-/// <summary>Idioma das caixas de mensagem do Windows (a interface traduz o resto sozinha).
-/// Inglês é o padrão; a escolha da interface fica em dados\lang.txt para valer antes de ela carregar.</summary>
+// Native dialog language; the HTML interface uses its own dictionary.
 public static class Lang
 {
     static string FilePath => Path.Combine(GamePaths.DataDir, "lang.txt");
+    public static string Current { get; private set; } = Load();
+    public static bool En => Current != "pt";
+    static string Normalize(string lang) => lang is "pt" or "ru" ? lang : "en";
 
-    public static bool En { get; private set; } = Load();
-
-    static bool Load()
+    static string Load()
     {
-        try { return !File.Exists(FilePath) || File.ReadAllText(FilePath).Trim() != "pt"; }
-        catch { return true; }
+        try { return File.Exists(FilePath) ? Normalize(File.ReadAllText(FilePath).Trim()) : "en"; }
+        catch { return "en"; }
     }
 
     public static void Set(string lang)
     {
-        En = lang != "pt";
-        try { File.WriteAllText(FilePath, En ? "en" : "pt"); } catch { }
+        Current = Normalize(lang);
+        try { File.WriteAllText(FilePath, Current); } catch { }
     }
 
-    public static string T(string pt, string en) => En ? en : pt;
+    public static string T(string pt, string en, string? ru = null) =>
+        Current == "ru" ? ru ?? en : Current == "pt" ? pt : en;
 }
